@@ -70,7 +70,7 @@
   .doorinfo.on .di-title, .doorinfo.on .di-desc { opacity: 1; transform: none; }
   .doorinfo.m .di-title { color: #CFE3C2; }
   .doorinfo .glitch { animation: glitch .55s steps(3) both; }
-  @media (min-width: 821px) { .title { display: none; } }
+  @media (min-width: 821px) and (hover: hover) { .title { display: none; } }
   @media (max-width: 820px) { .doorinfo { display: none; } }
 
   /* The scene: three sealed doors held by stone arches */
@@ -158,6 +158,12 @@
     font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap;
     color: var(--paper); text-shadow: 0 1px 6px rgba(0, 0, 0, .9);
     opacity: 0; transition: opacity .5s ease; pointer-events: none;
+    text-decoration: none; padding: 12px 6px; margin-top: -12px;
+  }
+  .title.open { pointer-events: auto; }
+  @media (hover: none) {
+    .title { letter-spacing: .1em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: rgba(243, 235, 226, .45); }
+    .title.m { text-decoration-color: rgba(207, 227, 194, .5); }
   }
   .title.l { left: 42.98%; }
   .title.m { left: 48.78%; color: #CFE3C2; }
@@ -309,9 +315,9 @@
       <div class="beam m" data-door="m"></div>
       <div class="beam r" data-door="r"></div>
   
-      <span class="title l" data-door="l" aria-hidden="true">Read</span>
-      <span class="title m" data-door="m" aria-hidden="true">Book a call</span>
-      <span class="title r" data-door="r" aria-hidden="true">Follow</span>
+      <a class="title l" data-door="l" href="https://rokyanton.substack.com" tabindex="-1">Read</a>
+      <a class="title m" data-door="m" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2Z-l2Qbg8dtZCv4lWQwxvD64m-8c6Rmik5UvC7aC804Cy4ZkZLvBIho8c2jFPjHTkNDaXBT3U2" target="_blank" rel="noopener" data-book tabindex="-1">Book a call</a>
+      <a class="title r" data-door="r" href="#elsewhere" tabindex="-1">Follow</a>
   
       <a class="hit l" data-door="l" href="https://rokyanton.substack.com"><span class="sr">Read Ideosism on Substack</span></a>
       <!-- Booking: Google Calendar appointment page -->
@@ -521,7 +527,7 @@
     }, 34);
   }
 
-  const parts = id => document.querySelectorAll(`[data-door="${id}"]:not(a)`);
+  const parts = id => document.querySelectorAll(`[data-door="${id}"]:not(.hit)`);
   function setOpen(id, on) {
     parts(id).forEach(el => el.classList.toggle('open', on));
     if (on) scramble(document.querySelector(`.title[data-door="${id}"]`));
@@ -543,16 +549,13 @@
     });
   }
 
-  // Phones have no hover: a tap opens a door, a second tap closes it,
-  // and opening one door closes the one before. Scrolling leaves it as it is.
+  // Phones have no hover: a tap opens a door, a second tap closes it.
+  // Each door is its own switch, so the lights can be mixed. An open door's name leads through it.
   if (touch) {
-    let current = null;
     document.querySelectorAll('.hit').forEach(a => a.addEventListener('click', e => {
       e.preventDefault();
       const id = a.dataset.door;
-      if (current && current !== id) setOpen(current, false);
-      current = current === id ? null : id;
-      setOpen(id, current === id);
+      setOpen(id, !document.querySelector(`.door.${id}`).classList.contains('open'));
     }));
   }
 })();
