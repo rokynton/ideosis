@@ -388,6 +388,7 @@
   const booking = document.querySelector('dialog.booking');
   const frame = booking.querySelector('iframe');
   document.querySelectorAll('a[data-book]').forEach(a => a.addEventListener('click', e => {
+    if (touch && a.classList.contains('hit')) return;
     if (typeof booking.showModal !== 'function') return;
     e.preventDefault();
     if (!frame.src) frame.src = frame.dataset.src;
@@ -535,13 +536,24 @@
         a.addEventListener('pointerenter', () => setOpen(id, true));
         a.addEventListener('pointerleave', () => setOpen(id, false));
       }
-      a.addEventListener('focus', () => setOpen(id, true));
-      a.addEventListener('blur', () => { if (!touch) setOpen(id, false); });
+      if (!touch) {
+        a.addEventListener('focus', () => setOpen(id, true));
+        a.addEventListener('blur', () => setOpen(id, false));
+      }
     });
-    // Phones have no hover: the doors open on their own, the middle one last
-    if (touch) {
-      ['l', 'r', 'm'].forEach((id, n) => setTimeout(() => setOpen(id, true), reduce ? 0 : 500 + n * 700));
-    }
+  }
+
+  // Phones have no hover: a tap opens a door, a second tap closes it,
+  // and opening one door closes the one before. Scrolling leaves it as it is.
+  if (touch) {
+    let current = null;
+    document.querySelectorAll('.hit').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      const id = a.dataset.door;
+      if (current && current !== id) setOpen(current, false);
+      current = current === id ? null : id;
+      setOpen(id, current === id);
+    }));
   }
 })();
 </script>
