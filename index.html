@@ -95,8 +95,8 @@
   .stage > img.bg, .stage > img.frame { position: absolute; top: 0; height: 100%; display: block; }
   .stage > img.bg { left: 0; width: 100%; }
   .stage > img.frame { left: 37.15%; width: 25.70%; z-index: 2; }
-  .stage > img { opacity: 0; transition: opacity 1.8s ease; }
-  .scene.lit .stage > img { opacity: 1; }
+  .js .stage { opacity: 0; transition: opacity 1.8s ease; }
+  .js .scene.lit .stage { opacity: 1; }
 
   /* Doors live behind the stone, so the arches hold them */
   .door { position: absolute; z-index: 1; perspective: 240px; overflow: hidden; background: #000; }
@@ -204,7 +204,7 @@
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   @media (prefers-reduced-motion: reduce) {
-    .leaf, .glow, .beam, .title, .stage > img { transition: none; }
+    .leaf, .glow, .beam, .title, .stage { transition: none; }
     .seam { animation: none; opacity: .6; }
     .title.glitch { animation: none; }
   }
@@ -275,6 +275,7 @@
   }
   @media (prefers-reduced-motion: reduce) { dialog.booking[open] { animation: none; } }
 </style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 
@@ -395,8 +396,10 @@
   booking.querySelector('.close').addEventListener('click', () => booking.close());
   booking.addEventListener('click', e => { if (e.target === booking) booking.close(); });
 
-  // Fade the ruins in out of the dark
-  requestAnimationFrame(() => scene.classList.add('lit'));
+  // Fade the ruins in out of the dark, only once both images are ready to paint
+  const ready = Promise.all([...scene.querySelectorAll('.stage > img')].map(img => img.decode().catch(() => {})));
+  const lit = Promise.race([ready, new Promise(r => setTimeout(r, 4000))])
+    .then(() => new Promise(r => requestAnimationFrame(() => { scene.classList.add('lit'); r(); })));
 
   // Carve each door leaf with characters, and re-carve whenever the doors change size
   const leaves = [];
@@ -420,16 +423,15 @@
   carve();
   new ResizeObserver(() => { carve(); placeRays(); }).observe(document.querySelector('.stage'));
 
-  if (!reduce) {
+  if (!reduce) lit.then(() => {
     let t = 0;
     const build = setInterval(() => {
       t++;
       leaves.forEach(d => { d.shown = Math.min(d.rows, t); draw(d); });
       if (leaves.every(d => d.shown >= d.rows)) { clearInterval(build); built = true; afterBuild(); }
     }, 30);
-  } else {
-    afterBuild();
-  }
+  });
+  else afterBuild();
 
   // Light from each door. On desktop it crosses the scene toward the door's title;
   // on phones and tablets it falls down the page.
