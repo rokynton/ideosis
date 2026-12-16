@@ -89,8 +89,8 @@
     height: calc(100% - 48px); aspect-ratio: 2000 / 556;
   }
   .stage::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 12%;
-    background: linear-gradient(to bottom, transparent, #000); pointer-events: none; z-index: 4;
+    content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: calc(12% + 3px);
+    background: linear-gradient(to bottom, transparent, #000 calc(100% - 6px)); pointer-events: none; z-index: 4;
   }
   @media (max-width: 820px) {
     .hero { min-height: 0; }
