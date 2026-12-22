@@ -343,6 +343,21 @@
   .write textarea { min-height: 112px; }
   .write textarea:focus, .write input[type=email]:focus { outline: none; border-bottom-color: var(--green); }
   .write ::placeholder { color: rgba(243, 235, 226, .3); }
+  .write .sub { margin-bottom: 14px; }
+  .write .price { margin: 0 0 26px; font-size: 13.5px; color: var(--text); opacity: .85; }
+  .write label.consent {
+    display: flex; align-items: flex-start; gap: 12px; margin: -6px 0 22px; cursor: pointer;
+    font-family: inherit; font-size: 13.5px; letter-spacing: 0; text-transform: none; color: var(--muted); line-height: 1.5;
+  }
+  .write .consent input {
+    appearance: none; -webkit-appearance: none; flex: none; width: 18px; height: 18px; margin: 1px 0 0;
+    border: 1px solid rgba(243, 235, 226, .35); border-radius: 4px; background: transparent; cursor: pointer;
+    display: grid; place-content: center; transition: background-color .2s ease, border-color .2s ease;
+  }
+  .write .consent input::after { content: ''; width: 9px; height: 5px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+  .write .consent input:checked { background: var(--green); border-color: var(--green); }
+  .write .consent input:checked::after { opacity: 1; }
+  .write .consent input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
   .write .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .write .btn[disabled] { opacity: .6; cursor: default; }
   .write .status { min-height: 20px; margin: 14px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
@@ -413,7 +428,7 @@
       <h2 id="work">Something keeps breaking?</h2>
       <p class="sub">Tell me the problem. I'll show you what's actually broken, and we'll map a fix with what you already have.</p>
       <div class="act">
-        <p class="note">I read every message and reply by email</p>
+        <p class="note">Reading it is free. The fix is paid, and priced high.</p>
         <a class="btn btn-green" href="#write" data-write>Write to me</a>
         <!-- Booking: Google Calendar appointment page -->
         <a class="quiet" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2Z-l2Qbg8dtZCv4lWQwxvD64m-8c6Rmik5UvC7aC804Cy4ZkZLvBIho8c2jFPjHTkNDaXBT3U2" target="_blank" rel="noopener" data-book>or book a free 30-minute call</a>
@@ -456,6 +471,7 @@
     <form novalidate>
       <h2 id="write-title">What keeps breaking?</h2>
       <p class="sub">Describe it plainly. What you tried, what happened, what it's costing you. I'll read it properly and reply.</p>
+      <p class="price">Reading it costs you nothing. Fixing it is paid work, and it isn't cheap.</p>
       <!-- Web3Forms: the access key is safe to be public -->
       <input type="hidden" name="access_key" value="ea587b86-2593-4228-8399-cec6bb4f63f0">
       <input type="hidden" name="subject" value="New message from ideosis.com">
@@ -465,6 +481,7 @@
       <textarea id="w-msg" name="message" rows="4" required placeholder="The problem, in your own words"></textarea>
       <label for="w-email">Your email</label>
       <input id="w-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com">
+      <label class="consent"><input type="checkbox" name="updates" value="Yes"><span>Send me occasional emails from Roky. Unsubscribe anytime.</span></label>
       <button class="btn btn-green" type="submit">Send</button>
       <p class="status" role="status" aria-live="polite"></p>
     </form>
@@ -527,7 +544,7 @@
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(wform))),
+        body: JSON.stringify({ ...Object.fromEntries(new FormData(wform)), updates: wform.updates.checked ? 'Yes, opted in' : 'No' }),
       });
       const out = await res.json().catch(() => ({}));
       if (!res.ok || out.success === false) throw new Error(out.message || 'send failed');
